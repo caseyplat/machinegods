@@ -59,7 +59,7 @@ const PUBLISHED_BASELINE = Object.freeze({
   "13": "8a3015ec2fa1683f140d13d32e95c2333945a0d1da74a98678999615ceaf7888",
   "14": "4361eac9d49b65e50cee92ad773df29941b20212e3473ca05dee6676811d4eb6",
   "15": "eb85bf8788e24a90563d4168aa19b7198e463745e4b025228780a9f768cfc19b",
-  "16": "bbf661730516df3e8efd9f965c088a7434d0a24b319c02ef9ffa847d5319894b"
+  "16": "cf8a49c9b77da5354059c05b5fce0ff644ce4ac3a407d0e249403c90657bb2b3"
 });
 const FINAL_RELEASE_APPROVALS = Object.freeze({
   // Example: '17': { nprId: 'nx-s1-…', finalAudioSha256: '…', bodySha256: '…' }
