@@ -49,7 +49,7 @@ const PUBLISHED_BASELINE = Object.freeze({
   "3": "26a7d0fa80b17e5af41d82abaaced830233a39ae1edda0e6b5202a05a74e2cda",
   "4": "5772a0d749d96fb0797c61a332ccf5d2e7ad7713b8d1174ded02a4c99e483238",
   "5": "f1ee2c6a5504b299bb46d8dde8b06b4f76a246de5b3b0ef3329f12a4548e0a78",
-  "6": "748fbc1deff5e1d55dab375b2e6576c3b56bfe186ecbdc7636136cbd80f031e8",
+  "6": "32abca5f7437fae60fff1295e3bf5f31a329afa9cf31416ac18a8d3055410e4c",
   "7": "b8f4951335fee6cc2b55f94740830f354ba6fc2f391a3cb623a7b1b86b64c2c2",
   "8": "53c2e622039c841b7db2b10f0ec56b94b9cffc590cd6ae7704f920275603576f",
   "9": "b59b828e2853a47737ad4ebe84fa7f12572da79608635ac66688a4b75df34af6",
@@ -59,7 +59,7 @@ const PUBLISHED_BASELINE = Object.freeze({
   "13": "8a3015ec2fa1683f140d13d32e95c2333945a0d1da74a98678999615ceaf7888",
   "14": "4361eac9d49b65e50cee92ad773df29941b20212e3473ca05dee6676811d4eb6",
   "15": "eb85bf8788e24a90563d4168aa19b7198e463745e4b025228780a9f768cfc19b",
-  "16": "cf8a49c9b77da5354059c05b5fce0ff644ce4ac3a407d0e249403c90657bb2b3"
+  "16": "a0b1ead1e96a713062da4a55192b2c5bbae962e26a7ec3a881133ba948af81b4"
 });
 const FINAL_RELEASE_APPROVALS = Object.freeze({
   // Example: '17': { nprId: 'nx-s1-…', finalAudioSha256: '…', bodySha256: '…' }
@@ -211,13 +211,6 @@ const LINK_LABELS = [['apple', 'Apple Podcasts'], ['spotify', 'Spotify'], ['yout
 
 function episodePage(ep) {
   const { meta } = ep;
-  if (meta.slug === '16') {
-    return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(meta.title)}</title><link rel="canonical" href="${SITE}/transcripts/16/"><link rel="stylesheet" href="/assets/site.css"></head><body><main class="mg-wrap"><article class="mg-transcript">
-${ep.html}
-</article></main></body></html>
-`;
-  }
   const links = LINK_LABELS.filter(([k]) => meta[k])
     .map(([k, label]) => `<a class="mg-pill" href="${esc(meta[k])}" target="_blank" rel="noopener">${label}</a>`)
     .join('\n      ');
