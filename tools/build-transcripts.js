@@ -38,11 +38,13 @@ const OUT = path.join(ROOT, 'transcripts');
 const SITE = 'https://machinegods.fm';
 // The transcriber's scheduled and manual publishers both fetch and run this build
 // from the site's current main branch before writing to GitHub. Unknown or changed
-// dialogue must fail closed. Entries 1–16 grandfather the already-live text only;
-// their presence does not claim a new speaker review. To approve a new release,
-// verify the source against the final released audio (including speaker names),
-// record its NPR episode ID and final-audio SHA-256, and add the reviewed body SHA-256
-// below. Authenticate the provenance in the review/commit, not in the transcript.
+// dialogue must fail closed. Entries 1–16 grandfather the already-live text only.
+// Anything new or changed needs a matching entry in transcripts/verified.json. Only the
+// transcriber's publisher writes it, in the same commit, after checking automatically that
+// the text matches the speech recognition of the final cut on the episode's card (nothing
+// cut from the show, nothing missing, the right length for NPR's release) and has exactly
+// the words of the NPR text made from the same file. No human sign-off. (After Ep. 16,
+// Dec 16 2026, went out with lines from the V1 that were cut from the show.)
 const PUBLISHED_BASELINE = Object.freeze({
   "1": "83a779ef887bcb55189726011d4dca9a801d8e72cce6dce6a252b78eef79e425",
   "2": "086669f77615536e2490dc6d3d2256c3a2339368b9a6a4ca8cee9443760351a0",
@@ -61,16 +63,17 @@ const PUBLISHED_BASELINE = Object.freeze({
   "15": "eb85bf8788e24a90563d4168aa19b7198e463745e4b025228780a9f768cfc19b",
   "16": "a0b1ead1e96a713062da4a55192b2c5bbae962e26a7ec3a881133ba948af81b4"
 });
-const FINAL_RELEASE_APPROVALS = Object.freeze({
-  // Example: '17': { nprId: 'nx-s1-…', finalAudioSha256: '…', bodySha256: '…' }
-});
+const VERIFIED = path.join(OUT, 'verified.json');
+const verifiedLedger = () => (fs.existsSync(VERIFIED) ? JSON.parse(fs.readFileSync(VERIFIED, 'utf8')) : {});
 
 const hashBody = body => createHash('sha256').update(body.normalize('NFC')).digest('hex');
-function requireApprovedTranscript(meta, body, file) {
+const hashSource = raw => createHash('sha256').update(raw.replace(/\r\n/g, '\n').trim().normalize('NFC')).digest('hex');
+const HEX = /^[0-9a-f]{64}$/;
+function requireApprovedTranscript(meta, body, file, rawBody, ledger) {
   const digest = hashBody(body);
   if (Object.hasOwn(PUBLISHED_BASELINE, meta.slug) && meta.episode === meta.slug &&
       PUBLISHED_BASELINE[meta.slug] === digest) return;
-  const approval = Object.hasOwn(FINAL_RELEASE_APPROVALS, meta.slug) && FINAL_RELEASE_APPROVALS[meta.slug];
+  const approval = Object.hasOwn(ledger, meta.slug) && ledger[meta.slug];
   let nprId;
   try {
     const npr = new URL(meta.npr);
@@ -79,8 +82,9 @@ function requireApprovedTranscript(meta, body, file) {
     }
   } catch { /* missing or invalid destination is not approval */ }
   if (!approval || meta.episode !== meta.slug || !nprId || approval.nprId !== nprId ||
-      !/^[0-9a-f]{64}$/.test(approval.finalAudioSha256) || approval.bodySha256 !== digest) {
-    throw new Error(`${file}: publication blocked. Review the transcript and speaker labels against the final released audio, then register the exact reviewed copy for this NPR episode.`);
+      !HEX.test(approval.finalSttSha256 || '') || !HEX.test(approval.nprTextSha256 || '') ||
+      approval.bodySha256 !== hashSource(rawBody)) {
+    throw new Error(`${file}: publication blocked. This text hasn't passed the transcriber's final-cut check. Publish it from the transcriber (Publish button or the scheduled job), which checks it against the final cut and the NPR text.`);
   }
 }
 
@@ -280,10 +284,11 @@ try {
 
 function build() {
   fs.mkdirSync(SRC, { recursive: true });
+  const ledger = verifiedLedger();
   const eps = fs.readdirSync(SRC).filter(f => f.endsWith('.md')).sort().map(f => {
     const { meta, body } = parseFrontMatter(fs.readFileSync(path.join(SRC, f), 'utf8'), f);
     const cleaned = cleanBody(body, f);
-    requireApprovedTranscript(meta, cleaned, f);
+    requireApprovedTranscript(meta, cleaned, f, body, ledger);
     return { file: f, meta, html: markdownToHtml(cleaned) };
   });
   const seen = new Set();
