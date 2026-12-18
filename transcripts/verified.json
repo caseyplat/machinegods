@@ -1,0 +1,11 @@
+{
+  "17": {
+    "job": "20261217-181523-586d01",
+    "finalVersion": "20261217-230050-f6bc0c",
+    "finalSttSha256": "258aa2c519d4d301af680631a918764d514a92b97c57729a5e38101263c5a0cf",
+    "nprTextSha256": "28930afe33cd2312c299c6f98a9678b4c5201427c3cb757e7febc05d53164d83",
+    "nprId": "nx-s1-6084222",
+    "bodySha256": "aafd4649c0bb3fd89c15434cfe623e08fcfed30d42bdedabfb23b9bc538624c4",
+    "checkedAt": "2026-12-18T18:27:50.172Z"
+  }
+}
